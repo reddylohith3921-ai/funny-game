@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Dodge the Blocks Game</title>
+  <style>
+    body {
+      margin: 0;
+      background: #222;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      color: white;
+      font-family: Arial;
+    }
+    #game {
+      position: relative;
+      width: 400px;
+      height: 500px;
+      background: #111;
+      overflow: hidden;
+      border-radius: 10px;
+      border: 3px solid #fff;
+    }
+    #player {
+      position: absolute;
+      bottom: 10px;
+      left: 180px;
+      width: 40px;
+      height: 40px;
+      background: #4CAF50;
+      border-radius: 5px;
+    }
+    .block {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      background: red;
+      top: -40px;
+      border-radius: 5px;
+    }
+    #score {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-size: 18px;
+    }
+    #gameOver {
+      display: none;
+      position: absolute;
+      top: 200px;
+      width: 100%;
+      text-align: center;
+      font-size: 24px;
+      color: yellow;
+    }
+  </style>
+</head>
+<body>
+
+<div id="game">
+  <div id="score">Score: 0</div>
+  <div id="player"></div>
+  <div id="gameOver">GAME OVER<br>Refresh to Restart</div>
+</div>
+
+<script>
+  const game = document.getElementById("game");
+  const player = document.getElementById("player");
+  const scoreText = document.getElementById("score");
+  const gameOverText = document.getElementById("gameOver");
+
+  let score = 0;
+  let playerX = 180;
+  const playerSpeed = 20;
+
+  // Move player
+  document.addEventListener("keydown", (e) => {
+    if (e.code === "ArrowLeft") {
+      playerX = Math.max(0, playerX - playerSpeed);
+      player.style.left = playerX + "px";
+    } else if (e.code === "ArrowRight") {
+      playerX = Math.min(360, playerX + playerSpeed);
+      player.style.left = playerX + "px";
+    }
+  });
+
+  // Create falling blocks
+  function createBlock() {
+    const block = document.createElement("div");
+    block.classList.add("block");
+    block.style.left = Math.floor(Math.random() * 10) * 40 + "px";
+    game.appendChild(block);
+
+    let top = -40;
+    let speed = 4 + Math.floor(score/5); // increase speed over time
+
+    const move = setInterval(() => {
+      top += speed;
+      block.style.top = top + "px";
+
+      // Collision detection
+      const playerRect = player.getBoundingClientRect();
+      const blockRect = block.getBoundingClientRect();
+
+      if (
+        playerRect.left < blockRect.right &&
+        playerRect.right > blockRect.left &&
+        playerRect.bottom > blockRect.top &&
+        playerRect.top < blockRect.bottom
+      ) {
+        clearInterval(move);
+        gameOverText.style.display = "block";
+        document.removeEventListener("keydown", null);
+      }
+
+      if (top > 500) {
+        clearInterval(move);
+        game.removeChild(block);
+        score++;
+        scoreText.innerText = "Score: " + score;
+      }
+    }, 20);
+  }
+
+  setInterval(createBlock, 800);
+</script>
+
+</body>
+</html>
